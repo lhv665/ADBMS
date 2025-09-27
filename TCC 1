@@ -1,0 +1,76 @@
+  -- Switch to your existing database
+USE db_43xvhe2h9;
+
+-- Drop table if exists
+DROP TABLE IF EXISTS FeePayments;
+
+-- Create the table inside your allowed database
+CREATE TABLE FeePayments (
+    payment_id INT PRIMARY KEY,
+    student_name VARCHAR(100) NOT NULL,
+    amount DECIMAL(10,2),
+    payment_date DATE NOT NULL
+);
+START TRANSACTION;
+
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (1, 'Ashish', 5000.00, '2024-06-01');
+
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (2, 'Smaran', 4500.00, '2024-06-02');
+
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (3, 'Vaibhav', 5500.00, '2024-06-03');
+
+COMMIT;
+
+-- Check results
+SELECT * FROM FeePayments;
+
+--part b
+START TRANSACTION;
+INSERT INTO FeePayments VALUES (4, 'Kiran', 5200.00, '2024-06-04');
+INSERT INTO FeePayments VALUES (1, 'DuplicateTest', -3000.00, '2024-06-05');
+ROLLBACK;
+SELECT * FROM FeePayments;
+
+--part c
+START TRANSACTION;
+
+-- First insert valid
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (5, 'Ravi', 4800.00, '2024-06-06');
+
+-- Second insert invalid (NULL student_name)
+-- This will fail
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (6, NULL, 5100.00, '2024-06-07');
+
+-- Rollback
+ROLLBACK;
+
+-- Check table again
+SELECT * FROM FeePayments;
+--part d
+-- Atomicity: All succeed or all fail
+START TRANSACTION;
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (7, 'Neha', 5300.00, '2024-06-08');
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (8, 'Rahul', 5400.00, '2024-06-09');
+COMMIT;
+
+-- Consistency: Violating PK or NULL rolls back
+START TRANSACTION;
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (9, 'Pooja', 5600.00, '2024-06-10');
+-- Invalid: duplicate primary key = 1
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (1, 'DuplicateError', 6000.00, '2024-06-11');
+ROLLBACK;
+
+-- Durability: Data is safe after COMMIT
+-- Isolation: If you open another session and check before commit, you won’t see uncommitted rows.
+
+-- Final state of the table
+SELECT * FROM FeePayments;
